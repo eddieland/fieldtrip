@@ -424,10 +424,11 @@ can panic need a `# Panics` section. To silence a lint locally, use `#[expect(li
 
 ### Releasing
 
-Bump `version` in `Cargo.toml`, merge, then push a matching tag (`git tag v0.1.0 && git push origin v0.1.0`). The
-release workflow in `.github/workflows/release.yml` builds every platform, and publishes the GitHub release with the
-archives, `SHA256SUMS` and the install scripts from `scripts/` only once all of them succeed. A tag with a suffix,
-such as `v0.2.0-rc.1`, is published as a prerelease.
+Bump `version` in `Cargo.toml`, merge, then run the Tag workflow (`.github/workflows/tag.yml`) from the Actions tab
+with the matching tag, or push one yourself (`git tag v0.1.0 && git push origin v0.1.0`). The Tag workflow refuses a
+tag that differs from `Cargo.toml`. The release workflow in `.github/workflows/release.yml` builds every platform,
+and publishes the GitHub release with the archives, `SHA256SUMS` and the install scripts from `scripts/` only once all
+of them succeed. A tag with a suffix, such as `v0.2.0-rc.1`, is published as a prerelease.
 
 ## License
 

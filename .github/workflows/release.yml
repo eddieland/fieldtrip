@@ -1,8 +1,11 @@
 name: Release
 
-# Push a tag that matches the version in Cargo.toml to cut a release:
+# Bump `version` in Cargo.toml and merge, then cut a release with a tag that matches it: run the Tag workflow, which
+# creates the tag and starts this one on it by hand (a tag its token pushes starts nothing), or push one yourself:
 #
 #   git tag v0.1.0 && git push origin v0.1.0
+#
+# Started by hand on a branch, the version check fails and nothing is released.
 #
 # Every target is built first. The GitHub release is created only once all of them succeed, so
 # `releases/latest/download/...` (which the install scripts use) never points at a partial release.
@@ -10,6 +13,7 @@ name: Release
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
