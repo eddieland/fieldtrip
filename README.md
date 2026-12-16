@@ -1,5 +1,9 @@
 # fieldtrip
 
+[![CI](https://github.com/eddieland/fieldtrip/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eddieland/fieldtrip/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/eddieland/fieldtrip)](https://github.com/eddieland/fieldtrip/releases/latest)
+[![License](https://img.shields.io/github/license/eddieland/fieldtrip)](https://github.com/eddieland/fieldtrip/blob/main/LICENSE)
+
 GraphQL introspection and execution over MCP. Agents find real operations, plan and cost them, and run them with your
 approval.
 
