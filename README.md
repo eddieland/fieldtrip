@@ -7,6 +7,10 @@
 GraphQL introspection and execution over MCP. Agents find real operations, plan and cost them, and run them with your
 approval.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/eddieland/fieldtrip/main/docs/logo.png" width="350" alt="fieldtrip logo"/>
+</p>
+
 > **Status: every slice in [PLAN.md](PLAN.md) is implemented and passes its tests.** Those tests drive the real
 > binary, but against a mock endpoint and test clients. It has not yet been used from a real MCP client or against
 > a real GraphQL API. Releases are built by pushing a `v*` tag; until the first one, the install scripts below have
