@@ -11,10 +11,8 @@ approval.
   <img src="https://raw.githubusercontent.com/eddieland/fieldtrip/main/docs/logo.png" width="350" alt="fieldtrip logo"/>
 </p>
 
-> **Status: every slice in [PLAN.md](PLAN.md) is implemented and passes its tests.** Those tests drive the real
-> binary, but against a mock endpoint and test clients. It has not yet been used from a real MCP client or against
-> a real GraphQL API. Releases are built by pushing a `v*` tag; until the first one, the install scripts below have
-> nothing to download, so build from source.
+> **Status: early.** Each release has binaries for Linux, macOS and Windows. The config file and the tools may still
+> change before 1.0.
 
 ## What it does
 
