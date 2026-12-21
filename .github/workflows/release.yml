@@ -7,6 +7,11 @@ name: Release
 #
 # Every target is built first. The GitHub release is created only once all of them succeed, so
 # `releases/latest/download/...` (which the install scripts use) never points at a partial release.
+#
+# Each target is built once, by maturin, into a Python wheel that holds only the binary. The archive on the GitHub
+# release and the wheel on PyPI carry the same binary. PyPI comes last, after the GitHub release, because a version
+# uploaded there can never be uploaded again. It uses trusted publishing: PyPI accepts this workflow, run in the
+# `pypi` environment, as a publisher of `fieldtrip`, so no token is stored.
 
 on:
   push:
@@ -47,9 +52,14 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          # Linux builds link musl statically, so one binary runs on any distribution.
-          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
-          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+          # Linux builds link musl statically, so one binary runs on any distribution. Its wheel is tagged for glibc
+          # (manylinux) and for musl (musllinux) alike, so pip and uv install it on either.
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            compatibility: --compatibility manylinux_2_17 musllinux_1_2
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+            compatibility: --compatibility manylinux_2_17 musllinux_1_2
           - { target: x86_64-apple-darwin, os: macos-latest }
           - { target: aarch64-apple-darwin, os: macos-latest }
           - { target: x86_64-pc-windows-msvc, os: windows-latest }
@@ -71,9 +81,15 @@ jobs:
         if: contains(matrix.target, 'musl')
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
+      # Builds the wheel, and leaves the binary in target/<target>/release for the archive. On the runner, not in a
+      # container, with the toolchain installed above.
       - name: Build
-        shell: bash
-        run: cargo build --release --locked --target ${{ matrix.target }}
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          container: "off"
+          target: ${{ matrix.target }}
+          args: --release --locked --out wheels ${{ matrix.compatibility }}
 
       - name: Package
         shell: bash
@@ -98,9 +114,37 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pypi-wheel-${{ matrix.target }}
+          path: wheels/*.whl
+          if-no-files-found: error
+
+  # The source distribution, so that `uv tool install fieldtrip` can still build from source, with cargo, on a
+  # platform that has no wheel.
+  sdist:
+    name: build sdist
+    needs: check-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          command: sdist
+          args: --out wheels
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pypi-sdist
+          path: wheels/*.tar.gz
+          if-no-files-found: error
+
   publish:
     name: publish release
-    needs: build
+    needs: [build, sdist]
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the release
@@ -139,3 +183,23 @@ jobs:
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
             $prerelease
+
+  pypi:
+    name: publish to PyPI
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/fieldtrip/
+    permissions:
+      id-token: write # trusted publishing, and the attestations PyPI shows for each file
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pypi-*
+          path: dist
+          merge-multiple: true
+
+      - run: ls -l dist
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

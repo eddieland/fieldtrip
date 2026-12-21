@@ -34,7 +34,16 @@ can't point them at a different host.
 
 ## Setup
 
-Install the binary. On Linux (x86_64, aarch64) and macOS (Intel, Apple silicon):
+Install the binary. With [uv](https://docs.astral.sh/uv/), on Linux (x86_64, aarch64), macOS and Windows (x64):
+
+```sh
+uv tool install fieldtrip
+```
+
+The package on PyPI holds only the binary, so it needs no Python at run time. `pipx install fieldtrip` works the
+same way, and `uv tool upgrade fieldtrip` updates it.
+
+Without uv, on Linux (x86_64, aarch64) and macOS (Intel, Apple silicon):
 
 ```sh
 curl -fsSL https://github.com/eddieland/fieldtrip/releases/latest/download/install.sh | sh
@@ -71,7 +80,8 @@ Register it with your MCP client as a stdio server:
 }
 ```
 
-For a step-by-step setup in a specific client, see [docs/opencode.md](docs/opencode.md) for OpenCode. OpenCode accepts
+For a step-by-step setup in a specific client, see
+[docs/opencode.md](https://github.com/eddieland/fieldtrip/blob/main/docs/opencode.md) for OpenCode. OpenCode accepts
 fieldtrip's approval prompts without showing them, so fieldtrip never asks it: use `approval = "client"` there, as the
 guide explains.
 
@@ -281,7 +291,8 @@ endpoint's headers, run `fieldtrip check --introspect`. That also renews the cac
 
 Set `FIELDTRIP_LOG=debug` for more detail on stderr.
 
-[DESIGN.md](DESIGN.md) has the full config shape, the tools, and the approval rules.
+[DESIGN.md](https://github.com/eddieland/fieldtrip/blob/main/DESIGN.md) has the full config shape, the tools, and the
+approval rules.
 
 ## Saved operations
 
@@ -405,11 +416,11 @@ whatever they cost.
 
 | File | What it holds |
 | --- | --- |
-| [DESIGN.md](DESIGN.md) | Goal, non-goals, tools, config, the header plugs, the cost map, approval, and the dated decisions |
-| [PLAN.md](PLAN.md) | The ordered checklist of slices, each with a test command that says when it is done |
+| [DESIGN.md](https://github.com/eddieland/fieldtrip/blob/main/DESIGN.md) | Goal, non-goals, tools, config, the header plugs, the cost map, approval, and the dated decisions |
+| [PLAN.md](https://github.com/eddieland/fieldtrip/blob/main/PLAN.md) | The ordered checklist of slices, each with a test command that says when it is done |
 | `tests/` | The spec. Each slice has an integration test that drives the binary over MCP against a fixture schema |
-| [docs/](docs/) | Setup guides for specific MCP clients |
-| [AGENTS.md](AGENTS.md) | How to work in this repository |
+| [docs/](https://github.com/eddieland/fieldtrip/tree/main/docs) | Setup guides for specific MCP clients |
+| [AGENTS.md](https://github.com/eddieland/fieldtrip/blob/main/AGENTS.md) | How to work in this repository |
 
 ## Development
 
@@ -434,8 +445,9 @@ Bump `version` in `Cargo.toml`, merge, then run the Tag workflow (`.github/workf
 the matching tag and approve its run, or push one yourself (`git tag v0.1.0 && git push origin v0.1.0`). The Tag
 workflow refuses a tag that differs from `Cargo.toml`. The release workflow in `.github/workflows/release.yml` builds
 every platform, and publishes the GitHub release with the archives, `SHA256SUMS` and the install scripts from `scripts/`
-only once all of them succeed. A tag with a suffix, such as `v0.2.0-rc.1`, is published as a prerelease.
+only once all of them succeed. Then it uploads the wheels and the source distribution to PyPI, from the `pypi`
+environment, by trusted publishing. A tag with a suffix, such as `v0.2.0-rc.1`, is published as a prerelease on both.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/eddieland/fieldtrip/blob/main/LICENSE)
