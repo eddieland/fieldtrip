@@ -3,6 +3,11 @@
 //! Every test starts the real `fieldtrip` binary and talks to it as an MCP client over stdio, so the tests see
 //! exactly what a calling agent sees. `cargo test <module>` runs one slice.
 
+#![expect(
+    clippy::significant_drop_tightening,
+    reason = "since rmcp 3.14 a session holds a semaphore permit, and a test keeps its session to the end on purpose"
+)]
+
 mod support;
 
 // Integration tests are always built with `cfg(test)`. Saying so keeps `clippy::tests_outside_test_module` satisfied.
