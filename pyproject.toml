@@ -1,0 +1,32 @@
+# Packages the `fieldtrip` binary as a Python wheel, so `uv tool install fieldtrip` and `pipx install fieldtrip` work.
+# There is no Python code: maturin builds the crate and puts the binary in the wheel's scripts. The version comes
+# from Cargo.toml. The Release workflow builds a wheel for each target and uploads them to PyPI.
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "fieldtrip"
+dynamic = ["version"]
+description = "An MCP server that lets an AI agent search, cost and run GraphQL operations, with your approval."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["graphql", "mcp", "introspection", "agents"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Rust",
+    "Topic :: Software Development",
+]
+
+[project.urls]
+Repository = "https://github.com/eddieland/fieldtrip"
+Releases = "https://github.com/eddieland/fieldtrip/releases"
+
+[tool.maturin]
+bindings = "bin"
