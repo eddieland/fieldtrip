@@ -160,11 +160,10 @@ async fn serve(config: Config) -> Result<(), Error> {
     let audit = audit::Audit::open(config.audit_log.clone()).map_err(Error::Audit)?;
     let server = Fieldtrip::new(config, http::Client::new().map_err(Error::Http)?, audit);
     server.check_saved_operations().await;
-    let service = server
+    server
         .serve(rmcp::transport::stdio())
         .await
-        .map_err(|error| Error::Session(error.to_string()))?;
-    service
+        .map_err(|error| Error::Session(error.to_string()))?
         .waiting()
         .await
         .map_err(|error| Error::Session(error.to_string()))?;
