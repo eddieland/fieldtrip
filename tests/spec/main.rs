@@ -5,7 +5,7 @@
 
 #![expect(
     clippy::significant_drop_tightening,
-    reason = "since rmcp 3.14 a session holds a semaphore permit, and a test keeps its session to the end on purpose"
+    reason = "an rmcp session is no lock, though its type names a semaphore permit; a test keeps it to the end"
 )]
 
 mod support;
