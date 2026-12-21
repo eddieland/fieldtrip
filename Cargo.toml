@@ -1,6 +1,6 @@
 [package]
 name = "fieldtrip"
-version = "0.1.1"
+version = "0.1.2"
 description = "GraphQL introspection and execution over MCP."
 readme = "README.md"
 keywords = ["graphql", "mcp", "introspection", "agents"]
